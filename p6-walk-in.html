@@ -254,6 +254,7 @@ const EXTRUDE = new Set(['fish', 'dumpling', 'cocktail']);
 const unitBox = new THREE.BoxGeometry(VS * 0.97, VS * 0.97, VS * 0.97);
 function buildDish(item) {
   const pal = { ...BASE_PAL, ...item.pal }, grid = ICONS[item.icon], pts = [];
+  const topRow = grid.findIndex(r => [...r].some(ch => pal[ch]));
   grid.forEach((row, y) => {
     const yy = 11 - y, plateRow = [...row].every(ch => '.ws'.includes(ch));
     if (EXTRUDE.has(item.icon) && !plateRow) {
@@ -263,19 +264,28 @@ function buildDish(item) {
         const x = i - 5.5, z = k - 5.5, c = Math.round(5.5 + Math.hypot(x, z));
         if (c > 11) continue;
         const ch = pal[row[c]] ? row[c] : row[11 - c];
-        if (pal[ch]) pts.push([x, yy, z, pal[ch]]);
+        // a glass rim is a ring, not a lid: drop its inner cells so the drink shows
+        if (ch === 'g' && y === topRow && pal[row[c + 1]] && pal[row[11 - c - 1]]) continue;
+        if (pal[ch]) pts.push([x, yy, z, pal[ch], ch === 'g']);
       }
     }
   });
   const minY = Math.min(...pts.map(p => p[1]));
-  const mesh = new THREE.InstancedMesh(unitBox, new THREE.MeshLambertMaterial(), pts.length);
+  const g = new THREE.Group(); g.userData.item = item;
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  pts.forEach(([x, y, z, c], k) => {
-    m4.makeTranslation(x * VS, (y - minY) * VS + VS / 2, z * VS); mesh.setMatrixAt(k, m4);
-    mesh.setColorAt(k, col.set(c).offsetHSL(0, 0, ((x * 7 + y * 3 + z * 5) % 3) * 0.012)); // tiny per-voxel variation
+  [false, true].forEach(glass => { // solid voxels and see-through glass voxels
+    const set = pts.filter(p => !!p[4] === glass);
+    if (!set.length) return;
+    const mat = glass ? new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.18, depthWrite: false }) : new THREE.MeshLambertMaterial();
+    const mesh = new THREE.InstancedMesh(unitBox, mat, set.length);
+    set.forEach(([x, y, z, c], k) => {
+      m4.makeTranslation(x * VS, (y - minY) * VS + VS / 2, z * VS); mesh.setMatrixAt(k, m4);
+      mesh.setColorAt(k, col.set(glass ? '#e8f6ff' : c).offsetHSL(0, 0, ((x * 7 + y * 3 + z * 5) % 3) * 0.012)); // tiny per-voxel variation
+    });
+    mesh.castShadow = !glass; mesh.receiveShadow = true; mesh.userData.item = item;
+    if (glass) mesh.renderOrder = 1;
+    g.add(mesh);
   });
-  mesh.castShadow = mesh.receiveShadow = true;
-  const g = new THREE.Group(); g.add(mesh); g.userData.item = item; mesh.userData.item = item;
   g.userData.top = (Math.max(...pts.map(p => p[1])) - minY + 1) * VS;
   return g;
 }
