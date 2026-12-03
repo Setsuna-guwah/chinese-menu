@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜单 · Night Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0b1f; --slab:#1b1736; --edge:#2c2657; --red:#ff3b4f; --gold:#ffcc4d; --cyan:#4df0ff; --txt:#f3eefc; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; color: var(--txt); font-family:'Noto Sans', system-ui, sans-serif; background: var(--bg); overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset: 55% -50% -10%; z-index:-1; transform: perspective(400px) rotateX(60deg);
+    background-image: linear-gradient(rgba(255,59,79,.35) 2px, transparent 2px), linear-gradient(90deg, rgba(255,59,79,.35) 2px, transparent 2px);
+    background-size: 48px 48px; mask-image: linear-gradient(transparent, #000 40%); }
+  .zh { font-family:'ZCOOL QingKe HuangYou','Microsoft YaHei',sans-serif; }
+  .px { font-family:'Pixelify Sans', monospace; }
+  .wrap { max-width: 1240px; margin:0 auto; padding: 24px 16px 60px; display:grid; grid-template-columns: 1fr 330px; gap: 28px; align-items:start; }
+  header { grid-column: 1 / -1; text-align:center; padding: 18px 0 6px; position:relative; }
+  .lanterns { display:flex; justify-content:center; gap: clamp(20px, 8vw, 120px); margin-bottom: 10px; }
+  .lantern { width: 34px; height: 44px; background: var(--red); box-shadow: 0 0 24px var(--red), inset -6px 0 0 #b3172a, inset 0 6px 0 var(--gold), inset 0 -6px 0 var(--gold); animation: sway 3s ease-in-out infinite; transform-origin: top center; }
+  .lantern:nth-child(2) { animation-delay: -1s } .lantern:nth-child(3) { animation-delay: -2s }
+  @keyframes sway { 50% { transform: rotate(6deg); } }
+  h1 { margin: 0; font-size: clamp(48px, 9vw, 96px); font-weight:400; color: var(--gold); letter-spacing: 8px;
+    text-shadow: 0 0 18px rgba(255,204,77,.7), 5px 5px 0 var(--red); }
+  .tag { color: var(--cyan); letter-spacing: 3px; text-shadow: 0 0 8px var(--cyan); }
+  .tabs { display:flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  button { font: inherit; cursor:pointer; color: var(--txt); background: var(--slab); border: 2px solid var(--edge); box-shadow: 0 5px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
+  button:hover { border-color: var(--cyan); }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+  button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .tabs button { padding: 10px 18px; font-size: 22px; }
+  .tabs button[aria-selected=true] { background: var(--red); border-color: var(--gold); box-shadow: 0 5px 0 #8c1424, 0 0 20px rgba(255,59,79,.6); }
+  .tabs small { font-family:'Pixelify Sans'; font-size: 14px; margin-left: 6px; }
+  .list { display:grid; gap: 14px; }
+  .item { display:grid; grid-template-columns: 84px 1fr auto; gap: 16px; align-items:center; padding: 12px 16px; background: var(--slab); border: 2px solid var(--edge); box-shadow: 0 8px 0 var(--edge); }
+  .item:hover { border-color: var(--gold); box-shadow: 0 8px 0 var(--edge), 0 0 22px rgba(255,204,77,.25); }
+  .item svg { width: 84px; height: 84px; filter: drop-shadow(0 0 6px rgba(77,240,255,.25)); }
+  .item .cn { font-size: 34px; color: #fff; }
+  .item .py { color: var(--cyan); }
+  .item .en { color: #a9a1c9; font-size: 14px; }
+  .item .right { text-align:right; }
+  .item .price { font-size: 28px; color: var(--gold); text-shadow: 0 0 10px rgba(255,204,77,.5); }
+  .item .mw { font-size: 13px; color:#a9a1c9; }
+  .step { display:inline-flex; gap: 6px; align-items:center; margin-top: 6px; }
+  .step button { width: 36px; height: 36px; font-size: 20px; }
+  .step output { min-width: 22px; text-align:center; }
+  aside { position: sticky; top: 16px; padding: 18px; background: #120f29; border: 2px solid var(--red); box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--edge), 0 0 30px rgba(255,59,79,.35); }
+  aside h3 { margin: 0 0 8px; font-weight:400; font-size: 26px; color: var(--gold); }
+  .party { display:flex; gap: 6px; flex-wrap:wrap; margin: 6px 0 16px; }
+  .party button { width: 38px; height: 38px; }
+  .party button[aria-pressed=true] { background: var(--cyan); color: var(--bg); }
+  .lines { list-style:none; padding:0; margin: 0 0 12px; display:grid; gap: 6px; min-height: 40px; }
+  .lines li { display:flex; justify-content:space-between; border-bottom: 1px dashed var(--edge); padding-bottom: 4px; }
+  .say { background: #1f1a40; padding: 12px; border-left: 4px solid var(--cyan); margin-bottom: 12px; }
+  .say .z { font-size: 22px; } .say .p { color: var(--cyan); font-size: 13px; } .say .e { color:#a9a1c9; font-size: 12px; }
+  .tot { display:flex; justify-content:space-between; font-size: 30px; color: var(--gold); margin-bottom: 12px; }
+  .row { display:flex; gap: 8px; } .row button { flex:1; padding: 8px; }
+  .muted { color:#a9a1c9; font-size: 14px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } aside { position: static; } .item { grid-template-columns: 64px 1fr auto; } .item svg { width:64px; height:64px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="lanterns"><i class="lantern"></i><i class="lantern"></i><i class="lantern"></i></div>
+    <h1 class="zh">菜单</h1>
+    <div class="tag px">CÀI DĀN · NIGHT MARKET MENU · 元</div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button role="tab" class="zh" data-tab="foods" aria-selected="true">菜<small>cài · dishes</small></button>
+      <button role="tab" class="zh" data-tab="drinks" aria-selected="false">饮料<small>yǐn liào · beverages</small></button>
+    </div>
+    <div class="list" id="list" role="tabpanel"></div>
+  </main>
+
+  <aside aria-live="polite">
+    <h3 class="zh">你们几位？ <span class="px muted">jǐ wèi?</span></h3>
+    <div class="party" id="party"></div>
+    <ul class="lines" id="lines"></ul>
+    <div id="say"></div>
+    <div class="tot px"><span>TOTAL</span><span id="tot">¥0</span></div>
+    <div class="row"><button class="px" id="speak">🔊 说 say it</button><button class="px" id="clear">清空 clear</button></div>
+  </aside>
+</div>
+
+<script src="menu.js"></script>
+<script>
+  let tab = 'foods';
+  const list = document.getElementById('list');
+  function render() {
+    list.innerHTML = (tab === 'foods' ? FOODS : DRINKS).map(i => `
+      <div class="item">${voxelSVG(i)}
+        <div><div class="cn zh">${i.zh}</div><div class="py">${i.py}</div><div class="en">${i.en}</div></div>
+        <div class="right"><div class="price px">${yuan(i.price)}</div><div class="mw zh">一${i.mw} ${MW[i.mw].py}</div>
+          <div class="step"><button class="px" data-d="-1" data-id="${i.id}" aria-label="Remove ${i.en}">−</button><output class="px" data-q="${i.id}">0</output><button class="px" data-d="1" data-id="${i.id}" aria-label="Add ${i.en}">+</button></div>
+        </div>
+      </div>`).join('');
+    Order.emit();
+  }
+  list.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) Order.add(b.dataset.id, +b.dataset.d); };
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+    render();
+  });
+  for (let n = 1; n <= 6; n++) {
+    const b = document.createElement('button'); b.className = 'px'; b.textContent = n; b.title = partyLabel(n).zh;
+    b.onclick = () => Order.setParty(n); party.append(b);
+  }
+  speak.onclick = () => { const s = Order.sentence(); if (s) say(s.zh); };
+  clear.onclick = () => Order.clear();
+  Order.on(o => {
+    [...party.children].forEach((b, k) => b.setAttribute('aria-pressed', k + 1 === o.party));
+    document.querySelectorAll('[data-q]').forEach(q => q.textContent = o.lines[q.dataset.q] || 0);
+    lines.innerHTML = o.items().map(i => `<li><span><span class="zh">${i.zh}</span> ×${i.qty}</span><span class="px">${yuan(i.price * i.qty)}</span></li>`).join('') || '<li class="muted">你们喝什么？ Nǐmen hē shén me?</li>';
+    const s = o.sentence();
+    document.getElementById('say').innerHTML = s ? `<div class="say"><div class="z zh">${s.zh}</div><div class="p">${s.py}</div><div class="e">${s.en}</div></div>` : '';
+    tot.textContent = yuan(o.total());
+  });
+  render();
+</script>
+</body>
+</html>

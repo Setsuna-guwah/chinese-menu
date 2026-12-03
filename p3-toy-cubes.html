@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜单 · Toy Cubes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --s: 180px; --ink:#23324a; --sky1:#bfe6ff; --sky2:#fdf2ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; color: var(--ink); font-family:'Noto Sans', system-ui, sans-serif; background: linear-gradient(var(--sky1), var(--sky2)) fixed; }
+  .zh { font-family:'ZCOOL QingKe HuangYou','Microsoft YaHei',sans-serif; }
+  .px { font-family:'Pixelify Sans', monospace; }
+  .cloud { position: fixed; z-index:-1; width: 120px; height: 28px; background:#fff; box-shadow: 28px -28px 0 #fff, 56px 0 0 #fff; opacity:.8; animation: drift 60s linear infinite; }
+  @keyframes drift { from { transform: translateX(-200px) } to { transform: translateX(110vw) } }
+  .wrap { max-width: 1240px; margin:0 auto; padding: 24px 16px 60px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap: 16px; margin-bottom: 10px; }
+  h1 { margin:0; font-size: clamp(44px, 8vw, 80px); font-weight:400; color:#fff; letter-spacing: 6px;
+    text-shadow: 1px 1px 0 #6aa9d8, 2px 2px 0 #6aa9d8, 3px 3px 0 #6aa9d8, 4px 4px 0 #4b88b8, 5px 5px 0 #4b88b8, 6px 6px 0 #2e6491; }
+  .sub { font-size: 16px; }
+  .party { display:flex; gap: 6px; align-items:center; flex-wrap:wrap; background: rgba(255,255,255,.7); padding: 8px 12px; border-radius: 4px; }
+  button { font: inherit; cursor:pointer; border: 0; color: var(--ink); background: #fff; box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), 0 3px 0 rgba(0,0,0,.15); padding: 6px 10px; }
+  button:active { transform: translateY(2px); }
+  button:focus-visible { outline: 3px solid #ff7a59; outline-offset: 2px; }
+  .party button[aria-pressed=true] { background:#ffd166; }
+  h2 { font-weight:400; font-size: 32px; margin: 30px 0 0; }
+  h2 small { font-family:'Pixelify Sans'; font-size: 16px; opacity:.7; }
+  .layout { display:grid; grid-template-columns: 1fr 300px; gap: 24px; align-items:start; }
+  .field { display:grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--s) + 70px), 1fr)); gap: 30px 10px; padding: 50px 10px 30px; perspective: 1200px; }
+  .slot { height: calc(var(--s) + 70px); display:grid; place-items:center; }
+  .cube { position:relative; width: var(--s); height: var(--s); transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-32deg); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+  .slot:hover .cube, .cube:focus-within { transform: rotateX(-10deg) rotateY(-12deg) translateY(-10px); }
+  .cube.pop { animation: pop .35s; }
+  @keyframes pop { 40% { transform: rotateX(-22deg) rotateY(-32deg) translateY(-30px) } }
+  .face { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; backface-visibility: hidden; }
+  .f { transform: translateZ(calc(var(--s) / 2)); background: var(--c); padding: 8px; }
+  .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: var(--c2); padding: 10px; }
+  .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: var(--c3); }
+  .f::after, .r::after, .t::after { content:''; position:absolute; inset:0; pointer-events:none;
+    background-image: linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px); background-size: calc(var(--s) / 6) calc(var(--s) / 6); }
+  .f svg { width: 76px; height: 76px; }
+  .f .cn { font-size: 30px; line-height: 1.1; }
+  .f .en { font-size: 12px; }
+  .f .add { margin-top: 4px; font-size: 13px; position:relative; z-index:1; }
+  .r .py { font-weight:600; font-size: 18px; }
+  .r .mw { margin-top: 8px; font-size: 14px; }
+  .t .price { font-size: 40px; transform: rotate(0deg); font-weight:700; }
+  .badge { position:absolute; top: -10px; left: -10px; transform: translateZ(calc(var(--s) / 2 + 1px)); background:#ff5d73; color:#fff; padding: 2px 8px; font-size: 14px; z-index: 2; }
+  aside { position: sticky; top: 16px; background: #fff; padding: 18px; box-shadow: 10px 10px 0 rgba(35,50,74,.18); margin-top: 60px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 94% 100%, 88% calc(100% - 12px), 82% 100%, 76% calc(100% - 12px), 70% 100%, 64% calc(100% - 12px), 58% 100%, 52% calc(100% - 12px), 46% 100%, 40% calc(100% - 12px), 34% 100%, 28% calc(100% - 12px), 22% 100%, 16% calc(100% - 12px), 10% 100%, 4% calc(100% - 12px), 0 100%); padding-bottom: 30px; }
+  aside h3 { margin: 0 0 10px; font-weight:400; font-size: 26px; text-align:center; }
+  .lines { list-style:none; padding:0; margin:0; font-size: 14px; }
+  .lines li { display:flex; justify-content:space-between; align-items:center; padding: 4px 0; border-bottom: 2px dotted #cfd8e3; gap: 6px; }
+  .lines button { padding: 0 6px; font-size: 13px; }
+  .say { margin: 14px 0; padding: 10px; background:#eef7ff; }
+  .say .z { font-size: 20px; } .say .p { font-size: 13px; color:#3b6ea5; } .say .e { font-size: 12px; opacity:.7; }
+  .tot { display:flex; justify-content:space-between; font-size: 28px; margin: 10px 0; }
+  .acts { display:flex; gap: 8px; } .acts button { flex:1; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static; margin-top: 0; } :root { --s: 150px; } }
+</style>
+</head>
+<body>
+<i class="cloud" style="top:8%;animation-delay:-10s"></i><i class="cloud" style="top:30%;animation-delay:-35s"></i><i class="cloud" style="top:62%;animation-delay:-50s"></i>
+<div class="wrap">
+  <header>
+    <div><h1 class="zh">餐馆菜单</h1><div class="sub px">cān guǎn cài dān · hover a cube, tap 要 to order</div></div>
+    <div class="party" id="party"><span class="zh" style="font-size:20px">几位？</span></div>
+  </header>
+  <div class="layout">
+    <main>
+      <h2 class="zh">菜 <small>cài · dishes</small></h2>
+      <div class="field" id="foods"></div>
+      <h2 class="zh">饮料 <small>yǐn liào · beverages</small></h2>
+      <div class="field" id="drinks"></div>
+    </main>
+    <aside aria-live="polite">
+      <h3 class="zh">我要… <span class="px" style="font-size:14px">wǒ yào</span></h3>
+      <ul class="lines" id="lines"></ul>
+      <div id="say"></div>
+      <div class="tot px"><span>¥ 元</span><span id="tot">0</span></div>
+      <div class="acts"><button class="px" id="speak">🔊 说</button><button class="px" id="clear">清空</button></div>
+    </aside>
+  </div>
+</div>
+<script src="menu.js"></script>
+<script>
+  const tints = ['#ffd6a5','#caffbf','#9bf6ff','#bdb2ff','#ffc6ff','#fdffb6','#a0c4ff','#ffadad'];
+  function cube(i, k) {
+    const c = tints[k % tints.length];
+    return `<div class="slot"><div class="cube" id="c-${i.id}" style="--c:${c};--c2:${shade(c, .85)};--c3:${shade(c, 1.06)}">
+      <span class="badge px" hidden></span>
+      <div class="face t"><div class="price px">${yuan(i.price)}</div></div>
+      <div class="face r"><div class="py">${i.py}</div><div class="mw zh">一${i.mw} · yī ${MW[i.mw].py}</div><div class="px" style="font-size:12px;margin-top:6px">per ${MW[i.mw].en}</div></div>
+      <div class="face f">${voxelSVG(i)}<div class="cn zh">${i.zh}</div><div class="en">${i.en}</div><button class="add px" data-id="${i.id}" aria-label="Add ${i.en}">+ 要 ${yuan(i.price)}</button></div>
+    </div></div>`;
+  }
+  foods.innerHTML = FOODS.map(cube).join('');
+  drinks.innerHTML = DRINKS.map((i, k) => cube(i, k + 3)).join('');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const d = +(b.dataset.d || 1);
+    Order.add(b.dataset.id, d);
+    const el = document.getElementById('c-' + b.dataset.id);
+    if (d > 0 && el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); say(byId[b.dataset.id].zh); }
+  });
+  for (let n = 1; n <= 6; n++) {
+    const b = document.createElement('button'); b.className = 'px'; b.textContent = n; b.title = partyLabel(n).zh;
+    b.onclick = () => Order.setParty(n); party.append(b);
+  }
+  speak.onclick = () => { const s = Order.sentence(); if (s) say(s.zh); };
+  clear.onclick = () => Order.clear();
+  Order.on(o => {
+    party.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k + 1 === o.party));
+    ALL.forEach(i => { const b = document.querySelector(`#c-${i.id} .badge`); const q = o.lines[i.id]; b.hidden = !q; b.textContent = '×' + q; });
+    lines.innerHTML = o.items().map(i => `<li><span class="zh" style="font-size:18px">${i.zh}</span><span class="px">×${i.qty}</span><span class="px">${yuan(i.price * i.qty)}</span><button data-id="${i.id}" data-d="-1" aria-label="Remove one ${i.en}">−</button></li>`).join('') || '<li style="opacity:.6">你们喝什么？ Nǐmen hē shén me?</li>';
+    const s = o.sentence();
+    document.getElementById('say').innerHTML = s ? `<div class="say"><div class="z zh">${s.zh}</div><div class="p">${s.py}</div><div class="e">${s.en}</div></div>` : '';
+    tot.textContent = o.total();
+  });
+</script>
+</body>
+</html>

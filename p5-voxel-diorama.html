@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜单 · Voxel Diorama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2a1f1a; --paper:#fbf4e6; --red:#c8443a; --gold:#e9a93a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; }
+  body { display:grid; grid-template-columns: 1fr 370px; color: var(--ink); font-family:'Noto Sans', system-ui, sans-serif; background:#f3d9b1; }
+  .zh { font-family:'ZCOOL QingKe HuangYou','Microsoft YaHei',sans-serif; }
+  .px { font-family:'Pixelify Sans', monospace; }
+  #stage { position:relative; min-height: 50vh; cursor: grab; }
+  #stage canvas { display:block; width:100%; height:100%; }
+  .sign { position:absolute; top: 16px; left: 16px; background: var(--red); color:#fff; padding: 10px 18px; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); pointer-events:none; }
+  .sign h1 { margin:0; font-weight:400; font-size: 44px; letter-spacing: 4px; line-height: 1; }
+  .help { position:absolute; bottom: 14px; left: 16px; background: rgba(255,255,255,.85); padding: 6px 10px; font-size: 13px; border: 2px solid var(--ink); pointer-events:none; }
+  #tip { position:absolute; pointer-events:none; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 12px; transform: translate(-50%, calc(-100% - 18px)); white-space: nowrap; }
+  #tip .cn { font-size: 28px; line-height: 1.1; } #tip .py { color: var(--red); font-weight:600; } #tip .en { font-size: 13px; }
+  #tip .pr { font-size: 20px; }
+  aside { background: var(--paper); border-left: 4px solid var(--ink); display:flex; flex-direction:column; height: 100vh; }
+  .menu { overflow:auto; padding: 14px 16px; flex: 1; }
+  .menu h2 { font-weight:400; font-size: 26px; margin: 10px 0 6px; border-bottom: 3px solid var(--ink); }
+  .menu h2 small { font-family:'Pixelify Sans'; font-size: 13px; }
+  .row { display:grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items:center; padding: 5px 4px; border-bottom: 1px dashed #d6c6a8; }
+  .row.hot { background: #ffe9b8; }
+  .row .cn { font-size: 21px; } .row .py { color: var(--red); font-size: 13px; } .row .en { font-size: 12px; opacity: .7; }
+  .row .pr { font-size: 17px; }
+  button { font: inherit; cursor:pointer; border: 2px solid var(--ink); background:#fff; box-shadow: 2px 2px 0 var(--ink); color: var(--ink); }
+  button:active { transform: translate(2px,2px); box-shadow:none; }
+  button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .step { display:flex; align-items:center; gap: 4px; } .step button { width: 28px; height: 28px; padding: 0; } .step output { min-width: 16px; text-align:center; font-size: 14px; }
+  .order { border-top: 4px solid var(--ink); padding: 12px 16px; background: #fff; }
+  .party { display:flex; align-items:center; gap: 5px; flex-wrap:wrap; margin-bottom: 8px; }
+  .party button { width: 30px; height: 30px; padding:0; } .party button[aria-pressed=true] { background: var(--gold); }
+  .s .z { font-size: 20px; } .s .p { color: var(--red); font-size: 13px; } .s .e { font-size: 12px; opacity: .7; }
+  .tot { display:flex; justify-content:space-between; align-items:center; font-size: 28px; margin-top: 6px; gap: 8px; }
+  .tot button { font-size: 14px; padding: 4px 8px; }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } aside { height:auto; border-left:0; border-top: 4px solid var(--ink); } .sign h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sign"><h1 class="zh">餐馆菜单</h1><div class="px">cān guǎn cài dān</div></div>
+  <div class="help px">drag to turn · click food to order 要</div>
+  <div id="tip" hidden></div>
+</div>
+<aside>
+  <div class="menu" id="menu"></div>
+  <div class="order" aria-live="polite">
+    <div class="party" id="party"><span class="zh" style="font-size:18px">几位？</span></div>
+    <div class="s" id="s"></div>
+    <div class="tot px"><span id="tot">¥0</span><span><button id="speak">🔊 说</button> <button id="clear">清空</button></span></div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="menu.js"></script>
+<script>
+  // ----- text menu (works without 3D) -----
+  const sec = (title, py, list) => `<h2 class="zh">${title} <small>${py}</small></h2>` + list.map(i => `
+    <div class="row" data-row="${i.id}"><div><span class="cn zh">${i.zh}</span> <span class="py">${i.py}</span><div class="en">${i.en} · 一${i.mw}</div></div>
+    <span class="pr px">${yuan(i.price)}</span>
+    <span class="step"><button data-id="${i.id}" data-d="-1" aria-label="Remove ${i.en}">−</button><output class="px" data-q="${i.id}">0</output><button data-id="${i.id}" data-d="1" aria-label="Add ${i.en}">+</button></span></div>`).join('');
+  menu.innerHTML = sec('菜', 'cài · dishes', FOODS) + sec('饮料', 'yǐn liào · beverages', DRINKS);
+  menu.onclick = e => { const b = e.target.closest('[data-id]'); if (b) Order.add(b.dataset.id, +b.dataset.d); };
+  for (let n = 1; n <= 6; n++) { const b = document.createElement('button'); b.className = 'px'; b.textContent = n; b.title = partyLabel(n).zh; b.onclick = () => Order.setParty(n); party.append(b); }
+  speak.onclick = () => { const s = Order.sentence(); if (s) say(s.zh); };
+  clear.onclick = () => Order.clear();
+  Order.on(o => {
+    party.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k + 1 === o.party));
+    document.querySelectorAll('[data-q]').forEach(q => q.textContent = o.lines[q.dataset.q] || 0);
+    const st = o.sentence();
+    s.innerHTML = st ? `<div class="z zh">${st.zh}</div><div class="p">${st.py}</div><div class="e">${st.en}</div>` : '<div class="z zh">你们喝什么？</div><div class="p">Nǐmen hē shén me?</div>';
+    tot.textContent = yuan(o.total());
+  });
+
+  // ----- 3D voxel counter -----
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f3d9b1');
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight('#fff6e0', '#8a6a4a', 0.75));
+  const sun = new THREE.DirectionalLight('#ffffff', 0.7);
+  sun.position.set(6, 12, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 });
+  scene.add(sun);
+
+  const COLS = 7, GAP = 1.75, V = 0.1, DEPTH = 4;
+  const rows = Math.ceil(ALL.length / COLS);
+  // counter + floor
+  const table = new THREE.Mesh(new THREE.BoxGeometry(COLS * GAP + 0.6, 0.4, rows * GAP + 0.4), new THREE.MeshLambertMaterial({ color: '#9b5d33' }));
+  table.position.y = -0.2; table.receiveShadow = true; scene.add(table);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(40, 0.1, 40), new THREE.MeshLambertMaterial({ color: '#e7c08f' }));
+  floor.position.y = -1.6; floor.receiveShadow = true; scene.add(floor);
+  for (let k = 0; k < 4; k++) { // table legs
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.2, 0.4), new THREE.MeshLambertMaterial({ color: '#6e3f22' }));
+    leg.position.set((k % 2 ? 1 : -1) * (COLS * GAP / 2 - 0.2), -1, (k < 2 ? 1 : -1) * (rows * GAP / 2 - 0.2)); scene.add(leg);
+  }
+
+  // one instanced mesh for every voxel of every item
+  const voxels = [];
+  ALL.forEach((it, idx) => {
+    const cx = (idx % COLS - (COLS - 1) / 2) * GAP, cz = (Math.floor(idx / COLS) - (rows - 1) / 2) * GAP;
+    const pal = { ...BASE_PAL, ...it.pal };
+    ICONS[it.icon].forEach((row, y) => [...row].forEach((ch, x) => {
+      if (!pal[ch]) return;
+      for (let d = 0; d < DEPTH; d++) voxels.push({ idx, color: pal[ch], x: cx + (x - 5.5) * V, y: (11 - y) * V + V / 2, z: cz + (d - (DEPTH - 1) / 2) * V });
+    }));
+  });
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(V * 0.96, V * 0.96, V * 0.96), new THREE.MeshLambertMaterial(), voxels.length);
+  mesh.castShadow = true;
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  const lift = new Array(ALL.length).fill(0);
+  function place() {
+    voxels.forEach((v, k) => { m4.makeTranslation(v.x, v.y + lift[v.idx], v.z); mesh.setMatrixAt(k, m4); });
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+  voxels.forEach((v, k) => mesh.setColorAt(k, col.set(v.color)));
+  place(); scene.add(mesh);
+
+  // camera orbit (limited so the front-facing sprites stay readable)
+  let ang = -0.35, drag = null, auto = true;
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight, a = w / h, z = Math.max(10, 15 / a);
+    renderer.setSize(w, h, false);
+    Object.assign(cam, { left: -z * a / 2, right: z * a / 2, top: z / 2, bottom: -z / 2 });
+    cam.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  let hover = -1;
+  function pick(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(mouse, cam);
+    const hit = ray.intersectObject(mesh)[0];
+    return hit ? voxels[hit.instanceId].idx : -1;
+  }
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, moved: false }; auto = false; });
+  addEventListener('pointerup', e => {
+    if (drag && !drag.moved && e.target === renderer.domElement) {
+      const i = pick(e); if (i >= 0) { Order.add(ALL[i].id); say(ALL[i].zh); lift[i] = 0.5; }
+    }
+    drag = null;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; ang = Math.max(-0.9, Math.min(0.9, drag.a - dx * 0.005)); }
+    const i = pick(e);
+    if (i !== hover) {
+      document.querySelector('.row.hot')?.classList.remove('hot');
+      hover = i;
+      if (i >= 0) document.querySelector(`[data-row="${ALL[i].id}"]`).classList.add('hot');
+    }
+    if (i >= 0) {
+      const it = ALL[i], r = stage.getBoundingClientRect();
+      tip.hidden = false; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+      tip.innerHTML = `<div class="cn zh">${it.zh}</div><div class="py">${it.py}</div><div class="en">${it.en}</div><div class="pr px">${yuan(it.price)} / ${MW[it.mw].en}</div>`;
+      stage.style.cursor = 'pointer';
+    } else { tip.hidden = true; stage.style.cursor = drag ? 'grabbing' : 'grab'; }
+  });
+  stage.addEventListener('pointerleave', () => { tip.hidden = true; hover = -1; });
+
+  const clock = new THREE.Clock();
+  (function tick() {
+    const t = clock.getElapsedTime();
+    if (auto) ang = Math.sin(t * 0.25) * 0.45;
+    cam.position.set(Math.sin(ang) * 20, 14, Math.cos(ang) * 20);
+    cam.lookAt(0, 0.4, 0);
+    let moved = false;
+    lift.forEach((l, i) => { const target = i === hover ? 0.18 : 0; const nl = l + (target - l) * 0.2; if (Math.abs(nl - l) > 1e-4) { lift[i] = nl; moved = true; } });
+    if (moved) place();
+    renderer.render(scene, cam);
+    requestAnimationFrame(tick);
+  })();
+</script>
+</body>
+</html>

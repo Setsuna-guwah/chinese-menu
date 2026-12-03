@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜单 · Block Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2b2118; --cream:#fff6e3; --red:#d94a38; --green:#5fa04e; --gold:#f2b632; --blk: 6px; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--cream); color: var(--ink); font-family: 'Noto Sans', system-ui, sans-serif;
+    background-image: linear-gradient(rgba(43,33,24,.05) 2px, transparent 2px), linear-gradient(90deg, rgba(43,33,24,.05) 2px, transparent 2px);
+    background-size: 32px 32px; }
+  .zh { font-family: 'ZCOOL QingKe HuangYou', 'Microsoft YaHei', sans-serif; }
+  .px { font-family: 'Pixelify Sans', monospace; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 140px; }
+  .block { background:#fff; border: 3px solid var(--ink); box-shadow: var(--blk) var(--blk) 0 var(--ink); }
+  header.block { display:grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items:center; padding: 18px 22px; background: var(--red); color:#fff; }
+  header .logo { width: 72px; height: 72px; background: #fff; border:3px solid var(--ink); display:grid; place-items:center; }
+  header h1 { margin:0; font-size: clamp(34px, 6vw, 60px); line-height:1; letter-spacing: 4px; text-shadow: 4px 4px 0 var(--ink); }
+  header .sub { font-size: 15px; opacity:.95; margin-top:6px; }
+  .party { display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+  .party button { width: 40px; height: 40px; }
+  .party .q { font-size: 14px; margin-right: 4px; }
+  button { font: inherit; cursor: pointer; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  button:active, button[aria-pressed=true] { transform: translate(3px,3px); box-shadow: 0 0 0 var(--ink); }
+  button[aria-pressed=true] { background: var(--gold); }
+  button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+  h2 { display:inline-flex; gap: 12px; align-items: baseline; margin: 40px 0 18px; padding: 8px 16px; background: var(--green); color:#fff; font-size: 30px; font-weight: 400; }
+  h2 small { font-family: 'Pixelify Sans'; font-size: 16px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
+  .card { position:relative; padding: 14px 14px 12px; display:flex; flex-direction:column; gap: 4px; transition: transform .12s; }
+  .card:hover { transform: translate(-2px,-2px); box-shadow: 9px 9px 0 var(--ink); }
+  .card svg { width: 96px; height: 96px; align-self:center; image-rendering: pixelated; }
+  .card .cn { font-size: 34px; line-height: 1.1; }
+  .card .py { color: var(--red); font-weight:600; }
+  .card .en { font-size: 14px; opacity:.75; }
+  .card .row { display:flex; justify-content: space-between; align-items:center; margin-top: 8px; }
+  .price { font-size: 24px; font-weight:700; }
+  .price small { font-size: 13px; opacity:.6; margin-left: 4px; }
+  .mw { position:absolute; top:10px; right:10px; font-size:13px; background: var(--gold); border:2px solid var(--ink); padding: 0 6px; }
+  .add { padding: 4px 12px; background: var(--gold); }
+  .qty { position:absolute; top:10px; left:10px; background: var(--red); color:#fff; border:2px solid var(--ink); min-width: 28px; text-align:center; font-weight:700; }
+  .hear { border:0; box-shadow:none; background:none; padding:0 4px; font-size: 18px; }
+  .hear:active { transform:none; }
+  .tray { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(1150px, calc(100% - 32px)); padding: 12px 16px; display:grid; grid-template-columns: 1fr auto; gap: 12px; align-items:center; background: var(--gold); }
+  .tray .s-zh { font-size: 24px; }
+  .tray .s-py { color: #7a2b1c; font-weight:600; font-size: 14px; }
+  .tray .s-en { font-size: 13px; opacity:.75; }
+  .tray .tot { font-size: 30px; font-weight:700; text-align:right; }
+  .tray .acts { display:flex; gap: 8px; justify-content:flex-end; margin-top: 4px; }
+  .tray .acts button { padding: 2px 10px; font-size: 14px; }
+  footer { margin-top: 40px; text-align:center; font-size: 14px; }
+  @media (max-width: 640px) { header { grid-template-columns: 1fr; text-align:center; } header .logo { margin: 0 auto; } .party { justify-content:center; } .tray { grid-template-columns: 1fr; } .tray .tot { text-align:left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="block">
+    <div class="logo" id="logo"></div>
+    <div>
+      <h1 class="zh">餐馆菜单</h1>
+      <div class="sub"><span class="px">cān guǎn cài dān</span> — Restaurant Menu</div>
+    </div>
+    <div>
+      <div class="q"><span class="zh" style="font-size:22px">你们几位？</span> <span class="px">Nǐmen jǐ wèi?</span></div>
+      <div class="party" id="party"></div>
+    </div>
+  </header>
+
+  <h2 class="zh">菜 <small>cài · Dishes</small></h2>
+  <div class="grid" id="foods"></div>
+  <h2 class="zh">饮料 <small>yǐn liào · Beverages</small></h2>
+  <div class="grid" id="drinks"></div>
+
+  <footer class="px">这些菜真好吃！ Zhè xiē cài zhēn hǎo chī! · prices in 元 yuán</footer>
+</div>
+
+<div class="tray block" id="tray" aria-live="polite"></div>
+
+<script src="menu.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = voxelSVG(byId.miantiao);
+  const party = document.getElementById('party');
+  for (let n = 1; n <= 6; n++) {
+    const b = document.createElement('button');
+    b.className = 'px'; b.textContent = n; b.title = partyLabel(n).zh + ' ' + partyLabel(n).py;
+    b.onclick = () => Order.setParty(n);
+    party.append(b);
+  }
+  function card(i) {
+    const el = document.createElement('div');
+    el.className = 'card block';
+    el.innerHTML = `<span class="mw zh">一${i.mw}</span><span class="qty px" hidden></span>${voxelSVG(i)}
+      <div class="cn zh">${i.zh}<button class="hear" aria-label="Hear ${i.en}">🔊</button></div>
+      <div class="py">${i.py}</div><div class="en">${i.en}</div>
+      <div class="row"><span class="price px">${yuan(i.price)}<small>元</small></span><span><button class="add sub px" aria-label="Remove ${i.en}" hidden>−</button> <button class="add px" aria-label="Add ${i.en}">+ 要</button></span></div>`;
+    el.querySelector('.hear').onclick = () => say(i.zh);
+    el.querySelector('.add:not(.sub)').onclick = () => Order.add(i.id);
+    el.querySelector('.sub').onclick = () => Order.add(i.id, -1);
+    el.dataset.id = i.id;
+    return el;
+  }
+  FOODS.forEach(i => foods.append(card(i)));
+  DRINKS.forEach(i => drinks.append(card(i)));
+
+  Order.on(o => {
+    [...party.children].forEach((b, k) => b.setAttribute('aria-pressed', k + 1 === o.party));
+    document.querySelectorAll('.card').forEach(c => { const q = o.lines[c.dataset.id]; const t = c.querySelector('.qty'); t.hidden = !q; t.textContent = '×' + q; c.querySelector('.sub').hidden = !q; });
+    const s = o.sentence();
+    tray.innerHTML = s
+      ? `<div><div class="s-zh zh">${s.zh}</div><div class="s-py">${s.py}</div><div class="s-en">${s.en}</div></div>
+         <div><div class="tot px">${yuan(o.total())}</div><div class="acts"><button class="px" id="say">🔊 说</button><button class="px" id="undo">清空 clear</button></div></div>`
+      : `<div><div class="s-zh zh">你们喝什么？</div><div class="s-py">Nǐmen hē shén me? — tap “+ 要” to order</div></div><div class="tot px">¥0</div>`;
+    if (s) { document.getElementById('say').onclick = () => say(s.zh); document.getElementById('undo').onclick = () => Order.clear(); }
+  });
+</script>
+</body>
+</html>
